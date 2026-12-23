@@ -128,7 +128,8 @@ lard 를 지우기 전에, 이 기기를 계정에서 빼려면 lard 앱 계정 
 켜 둔 것을 먼저 거둔다 — 쓴 것만 하면 된다.
 
 ```sh
-lard computer-use uninstall   # 화면 조작을 켰으면 — claude 사용자 설정에서 등록을 지운다
+lard computer-use uninstall   # 화면 조작을 켰으면 — claude 사용자 설정의 등록과 Lard Computer Use 의 맥 권한을 지운다
+lard voice uninstall          # 음성 입력을 썼으면 — 받은 음성 모델과 Lard Voice 의 마이크 권한을 지운다
 lard hook uninstall           # hook 을 깔았으면 — ~/.claude/settings.json 에서 lard 항목만 지운다
 lard host uninstall           # 상주 호스트를 두었으면 — LaunchAgent 를 내리고 지운다(그 세션이 끝난다)
 ```
