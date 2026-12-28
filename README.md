@@ -44,9 +44,10 @@ flowchart LR
 
 | OS | 접속 기기 (lard 앱으로 보고 입력) | 타깃 서버 (세션이 도는 곳) | 화면 조작 |
 |---|---|---|---|
-| macOS (Apple Silicon) | 됩니다 | 됩니다 — 앱 모드·데몬 모드 | 됩니다 (macOS 13 이상, 앱 모드의 로컬 세션에서 확인) |
-| Windows (x64) | 됩니다 | 아직 배포하지 않습니다 | 없습니다 |
-| Linux · macOS (Intel) | 아직 배포판이 없습니다 | 아직 배포판이 없습니다 | 없습니다 |
+| macOS (Apple Silicon) | 됩니다 | 됩니다 | 됩니다 (macOS 13 이상, lard 앱의 로컬 세션에서 확인) |
+| Windows (x64) | 됩니다 | 배포판이 있습니다. 실제 윈도 기기에서의 호스팅은 아직 확인하지 못했습니다 | 없습니다 |
+| Linux (x86_64) | 없습니다 — lard 앱을 배포하지 않습니다 | 배포판이 있습니다. 설치까지 확인했고 실제 서버에서의 사용은 아직 확인하지 못했습니다 | 없습니다 |
+| macOS (Intel) · Windows (ARM64) · Linux (ARM64) | 아직 배포판이 없습니다 | 아직 배포판이 없습니다 | 없습니다 |
 
 화면 조작은 세션 안의 claude 가 그 맥의 화면을 보고 다른 앱을 누르고 입력하게 하는 기능입니다([시작하기](docs/getting-started.md#화면-조작-켜기-맥)).
 
@@ -54,13 +55,13 @@ flowchart LR
 
 관리자 권한 없이 사용자 폴더에 깝니다. 자세한 순서·확인·문제 해결은 [INSTALL.md](INSTALL.md)입니다.
 
-**macOS (터미널)**
+**macOS · Linux (터미널)**
 
 ```sh
 curl --proto '=https' --tlsv1.2 -fsSL https://github.com/xivicWon/lard-releases/releases/latest/download/install.sh | sh
 ```
 
-`~/.cargo/bin/lard` 와 `~/Applications/Lard.app` 이 깔립니다.
+맥에는 `~/.cargo/bin/lard` 와 `~/Applications/Lard.app` 이, 리눅스에는 `~/.cargo/bin/lard` 만 깔립니다.
 
 **Windows (PowerShell)**
 

@@ -3,8 +3,9 @@
 | OS | 배포판 | 볼 곳 |
 |---|---|---|
 | macOS (Apple Silicon) | 있음 — 접속 기기·타깃 서버 | [macOS](#macos) |
-| Windows (x64) | 있음 — 접속 기기 | [Windows](#windows) |
-| Linux, macOS (Intel), Windows (ARM64) | 아직 없음 | — |
+| Windows (x64) | 있음 — 접속 기기. 타깃 서버로도 쓸 수 있으나 실제 기기에서는 아직 확인하지 못했다 | [Windows](#windows) |
+| Linux (x86_64) | 있음 — 타깃 서버만. lard 앱은 없다 | [Linux](#linux) |
+| macOS (Intel), Windows (ARM64), Linux (ARM64) | 아직 없음 | — |
 
 **이 문서를 받은 Claude 는** 사용자의 OS 절을 골라 순서대로 실행하고, 각 단계의 "확인" 결과를 사용자에게 보고한다.
 계정 비밀번호·sudo 비밀번호가 필요한 일, 계정 가입·계정 로그인은 직접 하지 않고 사용자에게 명령이나 할 일을 보여 준다. 아래 ["Claude 가 하지 않는 것"](#claude-가-하지-않는-것)을 지킨다.
@@ -74,7 +75,6 @@ Get-Process lard-desktop -ErrorAction SilentlyContinue   # 나오면 lard 앱이
 
 - lard 앱이 떠 있으면 설치 스크립트가 아무것도 바꾸지 않고 멈춘다. 사용자에게 lard 앱을 끄도록 부탁한다
 - Windows 10 1803 이상이어야 한다(내장 `tar.exe` 를 쓴다)
-- Windows 판은 **접속 기기**용이다 — 맥 타깃 서버에 붙어 쓴다. Windows 를 타깃 서버로 쓰는 판은 아직 배포하지 않는다
 
 ### 2. 설치 (관리자 권한 없음)
 
@@ -98,6 +98,38 @@ lard-desktop                                              # lard 앱 창이 뜨�
 ```
 
 설치가 끝나면 [시작하기](docs/getting-started.md)로 계정 로그인하고 타깃 서버에 연결한다.
+
+---
+
+## Linux
+
+리눅스는 **타깃 서버**로만 쓴다. lard CLI 하나만 깔리고, 화면은 맥·윈도의 lard 앱에서 본다. 데비안·우분투·페도라·알파인 컨테이너에서 설치까지 확인했고, 실제 서버에서 오래 돌리는 것은 아직 확인하지 못했다.
+
+### 1. 사전 확인
+
+```sh
+uname -sm                     # 기대: Linux x86_64 — 다르면 멈추고 보고한다
+id -u                         # 0(root)이면 멈춘다 — lard 를 쓸 일반 사용자로 한다
+```
+
+### 2. 설치 (관리자 권한 없음)
+
+```sh
+curl --proto '=https' --tlsv1.2 -fsSL https://github.com/xivicWon/lard-releases/releases/latest/download/install.sh | sh
+```
+
+- 깔리는 곳: `~/.cargo/bin/lard`. PATH 처리와 체크섬 대조는 [macOS](#macos) 와 같다
+- 정적 빌드라 리눅스 배포판의 glibc 판을 가리지 않는다
+
+### 3. 확인
+
+```sh
+exec "$SHELL" -l              # 새 PATH 를 읽는다
+command -v lard               # 기대: ~/.cargo/bin/lard 의 절대 경로
+lard --version                # 기대: 최신 릴리즈의 판과 같다
+```
+
+설치가 끝나면 [시작하기 — 리눅스 타깃 서버](docs/getting-started.md#리눅스-타깃-서버--터미널에서)대로 계정 로그인하고 호스트 등록한다. 계정 비밀번호를 넣는 일은 사용자가 직접 한다.
 
 ---
 
@@ -131,6 +163,7 @@ lard 를 지우기 전에, 이 기기를 계정에서 빼려면 lard 앱 계정 
 lard computer-use uninstall   # 화면 조작을 켰으면 — claude 사용자 설정의 등록과 Lard Computer Use 의 맥 권한을 지운다
 lard voice uninstall          # 음성 입력을 썼으면 — 받은 음성 모델과 Lard Voice 의 마이크 권한을 지운다
 lard hook uninstall           # hook 을 깔았으면 — ~/.claude/settings.json 에서 lard 항목만 지운다
+lard hook uninstall --codex   # codex 의 hook 을 깔았으면 — ~/.codex/hooks.json 에서 lard 항목만 지운다
 lard host uninstall           # 상주 호스트를 두었으면 — LaunchAgent 를 내리고 지운다(그 세션이 끝난다)
 ```
 
@@ -141,10 +174,35 @@ rm -f ~/.cargo/bin/lard ~/.cargo/bin/lard.prev
 rm -rf ~/Applications/Lard.app ~/Applications/Lard.app.prev
 ```
 
+- `CLAUDE_CONFIG_DIR` 을 쓰면 `lard hook uninstall` 은 그 폴더의 설정만 고친다. `~/.claude` 에 깐 것은 `lard hook uninstall --settings ~/.claude/settings.json` 으로 지운다
 - lard 홈 `~/.config/lard` 에는 기기 키·계정 정보·설정·로그·타깃 서버의 출력 이력이 있다. 다시 깔 일이 없으면 지운다: `rm -rf ~/.config/lard` — **되돌릴 수 없다.** Claude 는 사용자에게 보여 주고 사용자가 직접 한다
 - 설치가 셸 설정에 더한 줄(`# lard 설치가 더함` 이 붙은 줄)은 손으로 지운다. `~/.cargo/bin` 을 다른 도구(rustup 등)도 쓰면 그대로 둔다
 
+### Linux
+
+켜 둔 것을 먼저 거둔 뒤 파일을 지운다.
+
+```sh
+lard hook uninstall           # hook 을 깔았으면
+lard hook uninstall --codex   # codex 의 hook 을 깔았으면
+lard host uninstall           # 상주 호스트를 두었으면 — systemd 사용자 유닛을 내리고 지운다(그 세션이 끝난다)
+lard account logout           # 이 기기를 계정에서 뺀다
+rm -f ~/.cargo/bin/lard ~/.cargo/bin/lard.prev
+```
+
+- `lard account logout` 이 계정 서비스에 알리지 못했다고 하면 `lard` 를 지우기 전에 다시 한다. 그래도 안 되면 다른 기기의 lard 앱 설정 → "기기" 탭에서 이 기기를 원격 계정 로그아웃한다
+- `lard host uninstall` 이 `loginctl disable-linger` 를 안내하면 사용자에게 보여 준다. 같은 계정의 다른 서비스가 쓰고 있을 수 있어 lard 가 끄지 않는다
+- lard 홈과 셸 설정에 더한 줄은 [macOS](#macos-1) 와 같다
+
 ### Windows
+
+켜 둔 것을 먼저 거둔다 — 쓴 것만 하면 된다.
+
+```powershell
+lard hook uninstall           # hook 을 깔았으면
+lard hook uninstall --codex   # codex 의 hook 을 깔았으면
+lard host uninstall           # 앱을 닫아도 연결받게 두었으면 — 작업 스케줄러의 작업을 내리고 지운다(그 세션이 끝난다)
+```
 
 lard 앱을 끈 뒤:
 
@@ -158,9 +216,9 @@ Remove-Item -Recurse -Force "$env:LOCALAPPDATA\Programs\lard"
 ## 문제가 나면 보고할 것
 
 - 실패한 명령과 출력 전문
-- 맥: `uname -sm`, `sw_vers -productVersion`, `echo $SHELL` / 윈도: `[System.Environment]::OSVersion.VersionString`, `$env:PROCESSOR_ARCHITECTURE`
+- 맥: `uname -sm`, `sw_vers -productVersion`, `echo $SHELL` / 리눅스: `uname -srm`, `cat /etc/os-release`, `echo $SHELL` / 윈도: `[System.Environment]::OSVersion.VersionString`, `$env:PROCESSOR_ARCHITECTURE`
 - `lard --version`(되면)
-- 로그: 맥 `~/.config/lard/logs/`, 윈도 `%USERPROFILE%\.config\lard\logs\` 의 가장 최근 파일 끝 30줄
+- 로그: 맥·리눅스 `~/.config/lard/logs/`, 윈도 `%USERPROFILE%\.config\lard\logs\` 의 가장 최근 파일 끝 30줄
 - 로그에는 기기 이름·IP 주소·경로가 들 수 있다. 공개된 곳(GitHub 이슈 등)에 올리기 전에 사용자가 보고 가린다
 - 보안 문제로 보이면 공개 이슈가 아니라 [SECURITY.md](SECURITY.md)의 길로 알린다
 
